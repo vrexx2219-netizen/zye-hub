@@ -1,0 +1,81 @@
+```lua
+ [[ VD ESP LITE  VIOLENCE DISTRICT ]]
+ Fokus: Survivor & Killer Detection
+
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+
+local COLORS = {
+    Killer = Color3.fromRGB(255, 0, 0),
+    Survivor = Color3.fromRGB(0, 255, 0)
+}
+
+function CreateESP(player)
+    if player == Players.LocalPlayer then return end
+    
+    local character = player.Character or player.CharacterAdded:Wait()
+    local head = character:WaitForChild("Head", 5)
+    
+    if head then
+         Hapus ESP lama kalau ada biar nggak double
+        if head:FindFirstChild("VD_ESP_Tag") then
+            head.VD_ESP_Tag:Destroy()
+        end
+
+        local Billboard = Instance.new("BillboardGui")
+        Billboard.Name = "VD_ESP_Tag"
+        Billboard.Parent = head```lua
+        Billboard.Adornee = head
+        Billboard.Size = UDim2.new(0, 150, 0, 50)
+        Billboard.AlwaysOnTop = true
+        Billboard.ExtentsOffset = Vector3.new(0, 3, 0)
+
+        local TextLabel = Instance.new("TextLabel")
+        TextLabel.Parent = Billboard
+        TextLabel.BackgroundTransparency = 1
+        TextLabel.Size = UDim2.new(1, 0, 1, 0)
+        TextLabel.Font = Enum.Font.SourceSansBold
+        TextLabel.TextSize = 14
+        TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+        local isKiller = false
+        if player.Team and player.Team.Name == "Killer" then
+            isKiller = true
+        end
+
+        if isKiller then
+            TextLabel.Text = "⚠️ [KILLER] " .. player.Name
+            TextLabel.TextColor3 = COLORS.Killer
+        else
+            TextLabel.```lua
+            TextLabel.Text = "✅ [SURVIVOR] " .. player.Name
+            TextLabel.TextColor3 = COLORS.Survivor
+        end
+    end
+end
+
+ [ AUTOUPDATE LOOP ]
+task.spawn(function()
+    while true do
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= Players.LocalPlayer then
+                if player.Character and player.Character:FindFirstChild("Head") then
+                    if not player.Character.Head:FindFirstChild("VD_ESP_Tag") then
+                        CreateESP(player)
+                    end
+                end
+            end
+        end
+        task.wait(5)
+    end
+end)
+
+ [ CLEANUP ON PLAYER LEAVE ]
+Players.PlayerRemoving:Connect(function(player)
+     BillboardGui bakal otomatis ilang kalau characternya ilang/player keluar
+end)
+
+print("")
+print("VD ESP LITE LOADED SUCCESSFULLY!")
+print("")
+```
